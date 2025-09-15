@@ -3,30 +3,26 @@
 import React from 'react';
 import Link from 'next/link';
 import { LoginForm } from '@/components/features/LoginForm';
-import { Card } from '@/components/ui/Card';
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Inicia sesión en tu cuenta
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            O{' '}
-            <Link
-              href="/register"
-              className="font-medium text-primary-600 hover:text-primary-500"
-            >
-              crea una nueva cuenta
-            </Link>
-          </p>
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+        <div className="text-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">El Arca</h1>
+          <p className="text-gray-600">Bienvenido de nuevo</p>
         </div>
 
-        <Card>
-          <LoginForm />
-        </Card>
+        <div className="flex border-b border-gray-200 mb-6">
+          <button className="flex-1 pb-4 text-center font-medium text-blue-600 border-b-2 border-blue-600">
+            Iniciar Sesión
+          </button>
+          <Link href="/register" className="flex-1 pb-4 text-center font-medium text-gray-500 hover:text-gray-700">
+            Registro
+          </Link>
+        </div>
+
+        <LoginForm />
       </div>
     </div>
   );

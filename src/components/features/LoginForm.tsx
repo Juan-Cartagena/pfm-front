@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import Link from 'next/link';
 import { apiClient } from '@/lib/api-client';
 import { useAuthStore } from '@/store/authStore';
 import toast from 'react-hot-toast';
@@ -15,36 +14,20 @@ export const LoginForm: React.FC = () => {
     email: '',
     password: '',
   });
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    setErrors(prev => ({ ...prev, [name]: '' }));
-  };
-
-  const validate = () => {
-    const newErrors: Record<string, string> = {};
-
-    if (!formData.email) {
-      newErrors.email = 'El email es requerido';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email inválido';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'La contraseña es requerida';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!validate()) return;
+    if (!formData.email || !formData.password) {
+      toast.error('Por favor completa todos los campos');
+      return;
+    }
 
     setIsSubmitting(true);
     setLoading(true);
@@ -55,11 +38,10 @@ export const LoginForm: React.FC = () => {
       
       setTokens(accessToken, refreshToken);
       
-      // Obtener perfil del usuario
       const profileResponse = await apiClient.auth.getProfile();
       useAuthStore.getState().setUser(profileResponse.data);
       
-      toast.success('¡Bienvenido de vuelta!');
+      toast.success('¡Bienvenido de nuevo!');
       router.push('/dashboard');
     } catch (error: any) {
       const message = error.response?.data?.message || 'Error al iniciar sesión';
@@ -72,33 +54,52 @@ export const LoginForm: React.FC = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <Input
-        type="email"
-        name="email"
-        label="Correo electrónico"
-        placeholder="tu@email.com"
-        value={formData.email}
-        onChange={handleChange}
-        error={errors.email}
-      />
+      <div>
+        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+          Correo electrónico
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          value={formData.email}
+          onChange={handleChange}
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="tu@email.com"
+        />
+      </div>
 
-      <Input
-        type="password"
-        name="password"
-        label="Contraseña"
-        placeholder="••••••••"
-        value={formData.password}
-        onChange={handleChange}
-        error={errors.password}
-      />
+      <div>
+        <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+          Contraseña
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          value={formData.password}
+          onChange={handleChange}
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="••••••••"
+        />
+      </div>
 
-      <Button
+      <button
         type="submit"
-        className="w-full"
-        isLoading={isSubmitting}
+        disabled={isSubmitting}
+        className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
-        Iniciar sesión
-      </Button>
+        {isSubmitting ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+      </button>
+
+      <p className="text-center text-sm text-gray-600">
+        ¿No tienes una cuenta?{' '}
+        <Link href="/register" className="text-blue-600 hover:text-blue-700 font-medium">
+          Regístrate
+        </Link>
+      </p>
     </form>
   );
 };
